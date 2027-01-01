@@ -104,7 +104,7 @@ const $=id=>document.getElementById(id),box=$('in');
 const lines=()=>box.value.split('\n').filter(l=>l.trim());
 function draw(){try{$('view').innerHTML=lines().map(l=>`<div><math display="block">${row(parse(l))}</math></div>`).join('')}catch(e){$('view').textContent='أكمل كتابة المعادلة'}}
 const G={
-'قوالب':[['التربيعية','x = \\frac{-b \\pm \\sqrt{b^2-4ac}}{2a}'],['فيثاغورس','a^2 + b^2 = c^2'],['أويلر','e^{i\\pi} + 1 = 0'],['المشتقة',"f'(x) = \\lim_{h \\to 0} \\frac{f(x+h)-f(x)}{h}"],['تكامل','\\int_{a}^{b} f(x) dx = F(b) - F(a)'],['غاوس','\\sum_{k=1}^{n} k = \\frac{n(n+1)}{2}']],
+'قوالب':[['جملة معادلتين','\\system{2x+y=5 \\\\ x-y=1}'],['جملة ثلاث معادلات','\\system{x+y+z=6 \\\\ 2x-y+z=3 \\\\ x+2y-z=2}'],['التربيعية','x = \\frac{-b \\pm \\sqrt{b^2-4ac}}{2a}'],['فيثاغورس','a^2 + b^2 = c^2'],['أويلر','e^{i\\pi} + 1 = 0'],['المشتقة',"f'(x) = \\lim_{h \\to 0} \\frac{f(x+h)-f(x)}{h}"],['تكامل','\\int_{a}^{b} f(x) dx = F(b) - F(a)'],['غاوس','\\sum_{k=1}^{n} k = \\frac{n(n+1)}{2}']],
 'أساسية':[['a/b','\\frac{}{}'],['√','\\sqrt{}'],['ⁿ√','\\sqrt[3]{}'],['xⁿ','^{}'],['xₙ','_{}'],['مصفوفة','\\matrix{a & b \\\\ c & d}'],['⏎','\n'],...'+ − = ( ) [ ] |'.split(' ').map(c=>[c,c]),...sym('pm times div ne le ge approx infty')],
 'تفاضل':[['∫','\\int_{}^{} '],['∬','\\iint '],['∮','\\oint '],['∑','\\sum_{}^{} '],['∏','\\prod_{}^{} '],['lim','\\lim_{x \\to 0} '],['d/dx','\\frac{d}{dx} '],...sym('partial nabla to'),...'sin cos tan log ln'.split(' ').map(c=>[c,'\\'+c+' '])],
 'يونانية':sym('alpha beta gamma delta theta lambda mu pi sigma phi omega Delta Omega'),
