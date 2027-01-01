@@ -1,0 +1,164 @@
+<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>محرر المعادلات إلى وورد</title><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#2450c8">
+<meta name="claude:search" content="محرر معادلات رياضية بالعربية للهاتف. تكتب المعادلة بالأزرار وتراها فورًا ثم تحفظها كملف وورد بمعادلات قابلة للتعديل. Equation editor exporting to Word docx.">
+<script>
+class JSZip{constructor(){this.f=[]}file(n,d){this.f.push([n,new TextEncoder().encode(d)])}
+generateAsync(){const T=[...Array(256)].map((_,n)=>{for(let k=0;k<8;k++)n=n&1?0xEDB88320^(n>>>1):n>>>1;return n>>>0});
+const crc=d=>{let c=-1;for(const b of d)c=T[(c^b)&255]^(c>>>8);return(c^-1)>>>0};
+const le=a=>new Uint8Array(a.flatMap(([v,n])=>[...Array(n)].map((_,i)=>(v>>>(8*i))&255)));
+const out=[],dir=[];let off=0;
+for(const[n,d]of this.f){const name=new TextEncoder().encode(n),c=[[crc(d),4],[d.length,4],[d.length,4],[name.length,2],[0,2]];
+const h=le([[0x04034b50,4],[20,2],[0,2],[0,2],[0,2],[33,2],...c]);out.push(h,name,d);
+dir.push(le([[0x02014b50,4],[20,2],[20,2],[0,2],[0,2],[0,2],[33,2],...c,[0,2],[0,2],[0,2],[0,4],[off,4]]),name);off+=h.length+name.length+d.length}
+const size=dir.reduce((a,x)=>a+x.length,0),end=le([[0x06054b50,4],[0,4],[this.f.length,2],[this.f.length,2],[size,4],[off,4],[0,2]]);
+return Promise.resolve(new Blob([...out,...dir,end],{type:'application/vnd.openxmlformats-officedocument.wordprocessingml.document'}))}}
+</script>
+<style>
+:root{color-scheme:light;--bg:#f4f5f8;--card:#fff;--fg:#171a22;--line:#d5d8e0;--ac:#2450c8;--on:#fff;box-sizing:border-box;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#12141a;--card:#1d2029;--fg:#eceef4;--line:#383d4b;--ac:#8aa8ff;--on:#10131a}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#12141a;--card:#1d2029;--fg:#eceef4;--line:#383d4b;--ac:#8aa8ff;--on:#10131a}
+body{margin:0;padding:16px;background:var(--bg);color:var(--fg);font:16px system-ui,sans-serif;max-width:640px;margin-inline:auto}
+h1{font-size:20px;margin:0 0 12px}
+textarea,#view{width:100%;box-sizing:border-box;background:var(--card);color:var(--fg);border:1px solid var(--line);border-radius:10px;padding:12px;direction:ltr}
+textarea{font:16px monospace}#view{min-height:110px;overflow-x:auto;font-size:22px;text-align:center;margin-bottom:10px}
+#keys{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0;direction:ltr}
+button{background:var(--card);color:var(--fg);border:1px solid var(--line);border-radius:8px;min-width:44px;min-height:44px;font-size:17px}
+#save{width:100%;background:var(--ac);color:var(--on);border:0}
+h1{color:var(--ac);font-size:22px}
+#view{box-shadow:0 4px 16px #0001;display:flex;flex-direction:column;justify-content:center;gap:8px;min-height:140px}
+.bar{display:flex;gap:6px;overflow-x:auto;margin:10px 0}.bar button{white-space:nowrap;padding:0 14px;flex:1 0 auto}
+#tabs button[aria-pressed=true]{background:var(--ac);color:var(--on)}
+#keys{display:grid;grid-template-columns:repeat(auto-fill,minmax(52px,1fr))}
+#save{position:sticky;bottom:calc(8px + env(safe-area-inset-bottom,0px));font-weight:700}
+button:active{transform:scale(.95)}
+</style></head><body>
+<h1>محرر المعادلات إلى وورد</h1>
+<div id="view" aria-live="polite"></div>
+<textarea id="in" rows="4" aria-label="المعادلة، كل سطر معادلة">x = \frac{-b \pm \sqrt{b^2-4ac}}{2a}
+\int_{0}^{1} x^2 dx = \frac{1}{3}</textarea>
+<div class="bar"><button id="undo">↶ تراجع</button><button id="clear">مسح الكل</button><button id="copyeq">نسخ المعادلة</button><button id="copy">نسخ الكود</button></div><div id="tabs" class="bar"></div><div id="keys"></div>
+<button id="save">حفظ كملف وورد</button>
+<p id="msg" role="status">كل سطر معادلة مستقلة. اكتب داخل الأقواس { }.</p>
+<script>
+const S={pm:'±',times:'×',div:'÷',ne:'≠',le:'≤',ge:'≥',approx:'≈',infty:'∞',partial:'∂',nabla:'∇',to:'→',in:'∈',forall:'∀',exists:'∃',cup:'∪',cap:'∩',subset:'⊂',Rightarrow:'⇒',alpha:'α',beta:'β',gamma:'γ',delta:'δ',theta:'θ',lambda:'λ',mu:'μ',pi:'π',sigma:'σ',phi:'φ',omega:'ω',Delta:'Δ',Omega:'Ω'};
+Object.assign(S,{NN:'ℕ',ZZ:'ℤ',DD:'𝔻',QQ:'ℚ',RR:'ℝ',CC:'ℂ',PP:'ℙ',notin:'∉',emptyset:'∅',cdot:'·',parallel:'∥',perp:'⊥',angle:'∠'});
+const D={paren:['(',')'],brack:['[',']'],set:['{','}'],abs:['|','|'],norm:['‖','‖'],ang:['⟨','⟩'],floor:['⌊','⌋'],ceil:['⌈','⌉'],open:[']','['],lopen:[']',']'],ropen:['[','[']};
+const N={int:'∫',iint:'∬',oint:'∮',sum:'∑',prod:'∏'};
+const esc=s=>s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function parse(src){
+  const t=src.match(/\\\\|\\[A-Za-z]+|\d+(\.\d+)?|\S/gu)||[];let i=0;
+  const seq=end=>{const a=[];while(i<t.length&&!end.includes(t[i]))a.push(script());return a};
+  const group=()=>{if(t[i]==='{'){i++;const a=seq(['}']);i++;return a}return i<t.length?[atom()]:[]};
+  function atom(){
+    const k=t[i++];
+    if(k==='{'){i--;return{g:group()}}
+    if(/^\\(sin|cos|tan|log|ln|lim)$/.test(k))return{t:k.slice(1),fn:1};
+    if(D[k.slice(1)])return{d:D[k.slice(1)],c:group()};
+    if(k==='\\system'){i++;const rows=[[]];while(i<t.length&&t[i]!=='}'){rows.at(-1).push(...seq(['\\\\','}']));if(t[i]==='\\\\'){i++;rows.push([])}}i++;return{s:rows}}
+    if(k==='\\vec')return{v:group()};
+    if(k==='\\frac')return{f:[group(),group()]};
+    if(k==='\\sqrt'){let n=null;if(t[i]==='['){i++;n=seq([']']);i++}return{r:group(),n}}
+    if(k==='\\matrix'){i++;const rows=[[]];while(i<t.length&&t[i]!=='}'){rows.at(-1).push(seq(['&','\\\\','}']));if(t[i]==='&')i++;else if(t[i]==='\\\\'){i++;rows.push([])}}i++;return{m:rows}}
+    const n=k.slice(1);
+    if(k[0]==='\\'&&N[n])return{nary:N[n]};
+    return{t:k[0]==='\\'&&k.length>1?(S[n]||n):k};
+  }
+  function script(){
+    const b=atom();let sub=null,sup=null;
+    while(t[i]==='^'||t[i]==='_'){if(t[i++]==='^')sup=group();else sub=group()}
+    if(b.nary)return{nary:b.nary,sub,sup,e:seq(['}','=','&','\\\\',']'])};
+    return sub||sup?{b,sub,sup}:b;
+  }
+  const out=[];while(i<t.length){out.push(...seq(['}']));i++}return out;
+}
+const row=a=>'<mrow>'+a.map(ml).join('')+'</mrow>';
+function ml(x){
+  if(x.g)return row(x.g);
+  if(x.d)return`<mrow><mo>${x.d[0]}</mo>${row(x.c)}<mo>${x.d[1]}</mo></mrow>`;
+  if(x.s)return`<mrow><mo stretchy="true">{</mo><mtable columnalign="left">${x.s.map(r=>'<mtr><mtd style="text-align:left">'+row(r)+'</mtd></mtr>').join('')}</mtable></mrow>`;
+  if(x.v)return`<mover accent="true">${row(x.v)}<mo stretchy="true">→</mo></mover>`;
+  if(x.f)return`<mfrac>${row(x.f[0])}${row(x.f[1])}</mfrac>`;
+  if(x.r)return x.n?`<mroot>${row(x.r)}${row(x.n)}</mroot>`:`<msqrt>${row(x.r)}</msqrt>`;
+  if(x.m)return`<mrow><mo>(</mo><mtable>${x.m.map(r=>'<mtr>'+r.map(c=>'<mtd>'+row(c)+'</mtd>').join('')+'</mtr>').join('')}</mtable><mo>)</mo></mrow>`;
+  if(x.nary)return`<mrow><munderover><mo>${x.nary}</mo>${row(x.sub||[])}${row(x.sup||[])}</munderover>${row(x.e)}</mrow>`;
+  if(x.b){const tag=x.sub&&x.sup?'msubsup':x.sub?'msub':'msup';return`<${tag}>${ml(x.b)}${x.sub?row(x.sub):''}${x.sup?row(x.sup):''}</${tag}>`}
+  if(x.fn)return`<mi mathvariant="normal">${x.t}</mi>`;
+  const tag=/^\d/.test(x.t)?'mn':/^\p{L}/u.test(x.t)?'mi':'mo';return`<${tag}>${esc(x.t)}</${tag}>`;
+}
+const om=a=>a.map(o).join('');
+const w=(n,c)=>`<m:${n}>${c}</m:${n}>`;
+function o(x){
+  if(x.g)return om(x.g);
+  if(x.d)return w('d',`<m:dPr><m:begChr m:val="${x.d[0]}"/><m:endChr m:val="${x.d[1]}"/></m:dPr>`+w('e',om(x.c)));
+  if(x.s)return w('d','<m:dPr><m:begChr m:val="{"/><m:endChr m:val=""/></m:dPr>'+w('e',w('eqArr',x.s.map(r=>w('e',om(r))).join(''))));
+  if(x.v)return x.v.length>1?w('groupChr','<m:groupChrPr><m:chr m:val="→"/><m:pos m:val="top"/><m:vertJc m:val="bot"/></m:groupChrPr>'+w('e',om(x.v))):w('acc','<m:accPr><m:chr m:val="\u20d7"/></m:accPr>'+w('e',om(x.v)));
+  if(x.f)return w('f',w('num',om(x.f[0]))+w('den',om(x.f[1])));
+  if(x.r)return w('rad',(x.n?'':'<m:radPr><m:degHide m:val="1"/></m:radPr>')+w('deg',om(x.n||[]))+w('e',om(x.r)));
+  if(x.m)return w('d',w('e',w('m',x.m.map(r=>w('mr',r.map(c=>w('e',om(c))).join(''))).join(''))));
+  if(x.nary)return w('nary',`<m:naryPr><m:chr m:val="${x.nary}"/><m:limLoc m:val="${'∑∏'.includes(x.nary)?'undOvr':'subSup'}"/>${x.sub?'':'<m:subHide m:val="1"/>'}${x.sup?'':'<m:supHide m:val="1"/>'}</m:naryPr>`+w('sub',om(x.sub||[]))+w('sup',om(x.sup||[]))+w('e',om(x.e)));
+  if(x.b){const tag=x.sub&&x.sup?'sSubSup':x.sub?'sSub':'sSup';return w(tag,w('e',o(x.b))+(x.sub?w('sub',om(x.sub)):'')+(x.sup?w('sup',om(x.sup)):''))}
+  return`<m:r>${x.fn?'<m:rPr><m:sty m:val="p"/></m:rPr>':''}<m:t>${esc(x.t)}</m:t></m:r>`;
+}
+const $=id=>document.getElementById(id),box=$('in');
+const lines=()=>box.value.split('\n').filter(l=>l.trim());
+function draw(){try{$('view').innerHTML=lines().map(l=>`<div><math display="block">${row(parse(l))}</math></div>`).join('')}catch(e){$('view').textContent='أكمل كتابة المعادلة'}}
+const G={
+'قوالب':[['التربيعية','x = \\frac{-b \\pm \\sqrt{b^2-4ac}}{2a}'],['فيثاغورس','a^2 + b^2 = c^2'],['أويلر','e^{i\\pi} + 1 = 0'],['المشتقة',"f'(x) = \\lim_{h \\to 0} \\frac{f(x+h)-f(x)}{h}"],['تكامل','\\int_{a}^{b} f(x) dx = F(b) - F(a)'],['غاوس','\\sum_{k=1}^{n} k = \\frac{n(n+1)}{2}']],
+'أساسية':[['a/b','\\frac{}{}'],['√','\\sqrt{}'],['ⁿ√','\\sqrt[3]{}'],['xⁿ','^{}'],['xₙ','_{}'],['مصفوفة','\\matrix{a & b \\\\ c & d}'],['⏎','\n'],...'+ − = ( ) [ ] |'.split(' ').map(c=>[c,c]),...sym('pm times div ne le ge approx infty')],
+'تفاضل':[['∫','\\int_{}^{} '],['∬','\\iint '],['∮','\\oint '],['∑','\\sum_{}^{} '],['∏','\\prod_{}^{} '],['lim','\\lim_{x \\to 0} '],['d/dx','\\frac{d}{dx} '],...sym('partial nabla to'),...'sin cos tan log ln'.split(' ').map(c=>[c,'\\'+c+' '])],
+'يونانية':sym('alpha beta gamma delta theta lambda mu pi sigma phi omega Delta Omega'),
+'الأشعة':[['شعاع','\\vec{}'],['AB','\\vec{AB} '],['طويلة الشعاع','|\\vec{}|'],['شال','\\vec{AB} + \\vec{BC} = \\vec{AC}'],['إحداثيات','\\vec{u} \\matrix{x \\\\ y}'],['جداء سلمي','\\vec{u} \\cdot \\vec{v} '],...sym('parallel perp angle')],
+'المجموعات العددية':[...sym('NN ZZ DD QQ RR CC PP'),['ℕ*','\\NN^{*} '],['ℤ*','\\ZZ^{*} '],['ℝ*','\\RR^{*} '],['ℝ⁺','\\RR^{+} '],['ℝ⁻','\\RR^{-} '],...sym('in notin subset emptyset')],
+'الأقواس':[['تمثيل وسيطي (فضاء)','\\system{x = x_0 + at \\\\ y = y_0 + bt \\\\ z = z_0 + ct} , t \\in \\RR'],['تمثيل وسيطي (مستوي)','\\system{x = x_0 + at \\\\ y = y_0 + bt} , t \\in \\RR'],['{ جملة معادلتين','\\system{ax+by=c \\\\ dx+ey=f}'],...[['( )','paren'],['[ ]','brack'],['{ }','set'],['| |','abs'],['‖ ‖','norm'],['⟨ ⟩','ang'],['⌊ ⌋','floor'],['⌈ ⌉','ceil'],['] [','open'],['] ]','lopen'],['[ [','ropen']].map(([l,c])=>[l,'\\'+c+'{}'])],
+'مجموعات ومنطق':sym('in forall exists cup cap subset Rightarrow')};
+function sym(n){return n.split(' ').map(k=>[S[k],'\\'+k+' '])}
+const past=[];let last=box.value;
+function commit(){past.push(last);if(past.length>100)past.shift();last=box.value;try{localStorage.setItem('eq',last)}catch(e){}draw()}
+function insert(code){const a=box.selectionStart;box.setRangeText(code,a,box.selectionEnd,'end');const j=code.indexOf('{}');if(j>=0)box.selectionStart=box.selectionEnd=a+j+1;box.focus();commit()}
+function tab(name){
+  for(const b of $('tabs').children)b.setAttribute('aria-pressed',b.textContent===name);
+  $('keys').style.gridTemplateColumns=name==='قوالب'?'repeat(2,1fr)':'';
+  $('keys').replaceChildren(...G[name].map(([label,code])=>{const b=document.createElement('button');b.textContent=label;b.onclick=()=>insert(name==='قوالب'&&box.value&&!box.value.slice(0,box.selectionStart).endsWith('\n')?'\n'+code:code);return b}));
+}
+for(const name in G){const b=document.createElement('button');b.textContent=name;b.onclick=()=>tab(name);$('tabs').append(b)}
+try{const v=localStorage.getItem('eq');if(v!==null)box.value=last=v}catch(e){}
+$('undo').onclick=()=>{if(past.length){box.value=last=past.pop();try{localStorage.setItem('eq',last)}catch(e){}draw()}};
+$('clear').onclick=()=>{box.value='';commit()};
+$('copy').onclick=async()=>{try{await navigator.clipboard.writeText(box.value);$('msg').textContent='تم النسخ.'}catch(e){box.select();$('msg').textContent='انسخ النص المحدد يدويًا.'}};
+const SUP=Object.fromEntries([...'0123456789+-−=()ni'].map((c,i)=>[c,[...'⁰¹²³⁴⁵⁶⁷⁸⁹⁺⁻⁻⁼⁽⁾ⁿⁱ'][i]]));
+const SUB=Object.fromEntries([...'0123456789+-−=()n'].map((c,i)=>[c,[...'₀₁₂₃₄₅₆₇₈₉₊₋₋₌₍₎ₙ'][i]]));
+const tx=a=>a.map(u).join('');
+const par=a=>{const v=tx(a);return [...v].length>1&&!/^\d+$/.test(v)?'('+v+')':v};
+function scr(a,map,mark){if(!a)return'';const v=[...tx(a)];return v.every(c=>map[c])?v.map(c=>map[c]).join(''):mark+par(a)}
+function u(x){
+  if(x.g)return tx(x.g);
+  if(x.d)return x.d[0]+tx(x.c)+x.d[1];
+  if(x.s)return'\n'+x.s.map((r,i)=>(i===0?'⎧ ':i===x.s.length-1?'⎩ ':'⎨ ')+tx(r)).join('\n')+'\n';
+  if(x.v)return[...tx(x.v)].map(c=>c+'\u20d7').join('');
+  if(x.f)return par(x.f[0])+'/'+par(x.f[1]);
+  if(x.r)return scr(x.n,SUP,'^')+'√'+par(x.r);
+  if(x.m)return'('+x.m.map(r=>r.map(tx).join('  ')).join(' ; ')+')';
+  if(x.nary)return x.nary+scr(x.sub,SUB,'_')+scr(x.sup,SUP,'^')+' '+tx(x.e);
+  if(x.b)return u(x.b)+scr(x.sub,SUB,'_')+scr(x.sup,SUP,'^');
+  return /^[=+−±×÷≤≥≠≈∈⇒→-]$/.test(x.t)?' '+x.t+' ':x.fn?x.t+' ':x.t;
+}
+$('copyeq').onclick=async()=>{const v=lines().map(l=>tx(parse(l))).join('\n');
+  try{await navigator.clipboard.writeText(v);$('msg').textContent='نُسخت المعادلة، الصقها في وورد.'}catch(e){$('msg').textContent='تعذر النسخ.'}};
+box.oninput=commit;tab('أساسية');draw();
+const dl={save:async({filename,data})=>{const a=document.createElement('a');a.href=URL.createObjectURL(data);a.download=filename;document.body.append(a);a.click();a.remove()}};
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
+$('save').onclick=async()=>{
+  const say=m=>$('msg').textContent=m;
+  if(!lines().length)return say('اكتب معادلة أولًا.');
+  if(!dl)return say('الحفظ غير متاح في هذا العرض. افتح الصفحة المنشورة في Claude وحاول مرة أخرى.');
+  try{
+    const z=new JSZip(),h='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>';
+    z.file('[Content_Types].xml',h+'<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/></Types>');
+    z.file('_rels/.rels',h+'<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>');
+    z.file('word/document.xml',h+'<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:m="http://schemas.openxmlformats.org/officeDocument/2006/math"><w:body>'+lines().map(l=>'<w:p><m:oMathPara><m:oMath>'+om(parse(l))+'</m:oMath></m:oMathPara></w:p>').join('')+'</w:body></w:document>');
+    await dl.save({filename:'equations.docx',data:await z.generateAsync({type:'blob'})});
+    say('تم إرسال الملف للحفظ.');
+  }catch(e){say('لم يُحفظ الملف: '+(e.message||e.code||'خطأ'))}
+};
+</script></body></html>
