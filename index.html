@@ -37,7 +37,7 @@ button:active{transform:scale(.95)}
 <div id="view" aria-live="polite"></div>
 <textarea id="in" rows="4" aria-label="المعادلة، كل سطر معادلة">x = \frac{-b \pm \sqrt{b^2-4ac}}{2a}
 \int_{0}^{1} x^2 dx = \frac{1}{3}</textarea>
-<div class="bar"><button id="undo">↶ تراجع</button><button id="clear">مسح الكل</button><button id="copy">نسخ الكود</button></div><div id="tabs" class="bar"></div><div id="keys"></div>
+<div class="bar"><button id="undo">↶ تراجع</button><button id="clear">مسح الكل</button><button id="copyeq">نسخ المعادلة</button><button id="copy">نسخ الكود</button></div><div id="tabs" class="bar"></div><div id="keys"></div>
 <button id="save">حفظ كملف وورد</button>
 <p id="msg" role="status">كل سطر معادلة مستقلة. اكتب داخل الأقواس { }.</p>
 <script>
@@ -126,6 +126,25 @@ try{const v=localStorage.getItem('eq');if(v!==null)box.value=last=v}catch(e){}
 $('undo').onclick=()=>{if(past.length){box.value=last=past.pop();try{localStorage.setItem('eq',last)}catch(e){}draw()}};
 $('clear').onclick=()=>{box.value='';commit()};
 $('copy').onclick=async()=>{try{await navigator.clipboard.writeText(box.value);$('msg').textContent='تم النسخ.'}catch(e){box.select();$('msg').textContent='انسخ النص المحدد يدويًا.'}};
+const SUP=Object.fromEntries([...'0123456789+-−=()ni'].map((c,i)=>[c,[...'⁰¹²³⁴⁵⁶⁷⁸⁹⁺⁻⁻⁼⁽⁾ⁿⁱ'][i]]));
+const SUB=Object.fromEntries([...'0123456789+-−=()n'].map((c,i)=>[c,[...'₀₁₂₃₄₅₆₇₈₉₊₋₋₌₍₎ₙ'][i]]));
+const tx=a=>a.map(u).join('');
+const par=a=>{const v=tx(a);return [...v].length>1&&!/^\d+$/.test(v)?'('+v+')':v};
+function scr(a,map,mark){if(!a)return'';const v=[...tx(a)];return v.every(c=>map[c])?v.map(c=>map[c]).join(''):mark+par(a)}
+function u(x){
+  if(x.g)return tx(x.g);
+  if(x.d)return x.d[0]+tx(x.c)+x.d[1];
+  if(x.s)return'\n'+x.s.map((r,i)=>(i===0?'⎧ ':i===x.s.length-1?'⎩ ':'⎨ ')+tx(r)).join('\n')+'\n';
+  if(x.v)return[...tx(x.v)].map(c=>c+'\u20d7').join('');
+  if(x.f)return par(x.f[0])+'/'+par(x.f[1]);
+  if(x.r)return scr(x.n,SUP,'^')+'√'+par(x.r);
+  if(x.m)return'('+x.m.map(r=>r.map(tx).join('  ')).join(' ; ')+')';
+  if(x.nary)return x.nary+scr(x.sub,SUB,'_')+scr(x.sup,SUP,'^')+' '+tx(x.e);
+  if(x.b)return u(x.b)+scr(x.sub,SUB,'_')+scr(x.sup,SUP,'^');
+  return /^[=+−±×÷≤≥≠≈∈⇒→-]$/.test(x.t)?' '+x.t+' ':x.fn?x.t+' ':x.t;
+}
+$('copyeq').onclick=async()=>{const v=lines().map(l=>tx(parse(l))).join('\n');
+  try{await navigator.clipboard.writeText(v);$('msg').textContent='نُسخت المعادلة، الصقها في وورد.'}catch(e){$('msg').textContent='تعذر النسخ.'}};
 box.oninput=commit;tab('أساسية');draw();
 const dl={save:async({filename,data})=>{const a=document.createElement('a');a.href=URL.createObjectURL(data);a.download=filename;document.body.append(a);a.click();a.remove()}};
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
